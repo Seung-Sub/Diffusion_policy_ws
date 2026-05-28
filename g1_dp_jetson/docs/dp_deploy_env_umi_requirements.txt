@@ -1,0 +1,20 @@
+diffusers @ file:///croot/diffusers-suite_1690899988292/work
+dill @ file:///croot/dill_1692271232022/work
+einops @ file:///home/conda/feedstock_root/build_artifacts/einops_1681884646122/work
+filelock==3.20.0
+huggingface-hub @ file:///home/conda/feedstock_root/build_artifacts/huggingface_hub_1694811090334/work
+hydra-core @ file:///home/conda/feedstock_root/build_artifacts/hydra-core_1656547002749/work
+logging-mp==0.2.1
+numba==0.65.0
+numcodecs @ file:///croot/numcodecs_1674851371595/work
+numpy==1.26.4
+omegaconf @ file:///home/conda/feedstock_root/build_artifacts/omegaconf_1669157093953/work
+opencv-python==4.12.0.88
+robomimic==0.2.0
+scipy==1.15.3
+threadpoolctl==3.6.0
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+tqdm @ file:///croot/tqdm_1679561862951/work
+wandb==0.15.12
+zarr @ file:///home/conda/feedstock_root/build_artifacts/zarr_1692615632620/work

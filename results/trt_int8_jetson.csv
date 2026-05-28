@@ -1,0 +1,5 @@
+model,version,steps,lat_mean_ms,lat_std_ms,lat_min_ms,lat_max_ms,engine_mb,ok,err
+unet,ptq,8,95.43,0.16,95.25,95.76,343.40,True,
+unet,agile,8,94.26,0.33,93.64,94.94,343.56,True,
+dit,ptq,16,124.05,0.31,123.43,124.50,21.15,True,
+dit,agile,16,122.88,0.19,122.60,123.27,21.49,True,

@@ -1,0 +1,7 @@
+model,version,steps,lat_mean_ms,lat_std_ms,lat_min_ms,lat_max_ms,params,qw_params,fp_params,size_mb,fp32_ref_mb,compress_ratio,ok,err
+unet,fp32,8,809.63,0.40,809.26,810.59,337506460,0,337506460,1287.48,1287.48,1.00,True,
+unet,ptq,8,4590.74,0.59,4589.34,4591.42,337636914,332138496,5498418,337.73,1287.98,3.81,True,
+unet,agile,,,,,,,,,,,,False,AttributeError: 'NoneType' object has no attribute 'predict_action'
+dit,fp32,16,339.58,0.32,339.17,340.12,9029660,0,9029660,34.45,34.45,1.00,True,
+dit,ptq,16,1443.13,2.30,1439.20,1447.63,9086718,5837824,3248894,17.96,34.66,1.93,True,
+dit,agile,,,,,,,,,,,,False,AttributeError: 'NoneType' object has no attribute 'predict_action'

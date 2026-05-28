@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+build/
+dist/
+
+# Conda / venv
+env/
+venv/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Training / data outputs
+wandb/
+data/outputs/
+data/*.zarr
+data/*.zarr.zip
+data/*.hdf5
+data/*.zip
+*.log
+
+# Quantization 학습 산출물 (별도 배포)
+diffusion_policy/quant/PTQ_data/
+diffusion_policy/quant/agiledp_data/
+diffusion_policy/quant/calib_data/
+
+# Diffusion Policy checkpoints (별도 배포)
+*.ckpt
+*.pth
+ckpts/
+checkpoints/
+
+# TensorRT 빌드 산출물 (Jetson 측에서 직접 빌드)
+*.engine
+*.onnx
+*.onnx.weights
+*.trtlog
+g1_dp_jetson_ws/
+
+# OS
+Thumbs.db

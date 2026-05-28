@@ -1,0 +1,62 @@
+# Task config for KIST Franka + ART peg-in-hole DP training (v2.1).
+#
+# Dataset: franka_peg_80ep_v2.1/demos.hdf5 (80 demos, 26037 steps)
+# Source: Polymetis_Franka_Teleop raw zarr → scripts_real/convert_to_dp_image.py
+#   v2.1 transformations:
+#     - obs.aa: aa_continuous_in_time + alternative-branch flip (axis-x ≥ 0 at episode start)
+#     - obs.quat: derived from obs.aa via Rotation.from_rotvec().as_quat()
+#       (single source of truth — guarantees obs.aa and obs.quat are
+#        rotation-consistent in every frame)
+#     - action.aa: aa_continuous_in_time + same-branch-aligned with obs.aa
+#     - action[6]: g_next = next-frame normalized gripper width [0, 1]
+#
+# IMPORTANT for training:
+#   - When loading on a fresh machine, the cache file (demos.hdf5.zarr.zip)
+#     does NOT exist yet — the dataset class will build it on first epoch.
+#     If you re-run with a different demos.hdf5, DELETE the existing cache or
+#     it will be reused without reflecting the new data.
+#   - dataset_path is set to the canonical KIST training-server location.
+#     Override on CLI via task.dataset_path=... if your filesystem differs.
+
+name: franka_peg_image
+
+shape_meta: &shape_meta
+  obs:
+    exterior_image_1_left:
+      shape: [3, 224, 224]
+      type: rgb
+    wrist_image_left:
+      shape: [3, 224, 224]
+      type: rgb
+    robot0_eef_pos:
+      shape: [3]
+    robot0_eef_quat:
+      shape: [4]
+    robot0_eef_rot_axis_angle:
+      shape: [3]
+    robot0_gripper_qpos:
+      shape: [1]
+  action:
+    shape: [7]   # [pos(3), axis_angle_unwrapped_branch_aligned(3), gripper_next_norm(1)]
+
+task_name: &task_name franka_peg
+dataset_path: &dataset_path /data2/seungsub/datasets/franka_peg_80ep_v2.1/demos.hdf5
+abs_action: &abs_action False
+
+env_runner:
+  _target_: diffusion_policy.env_runner.dummy_real_runner.DummyRealRunner
+
+dataset:
+  _target_: diffusion_policy.dataset.robomimic_replay_image_dataset.RobomimicReplayImageDataset
+  shape_meta: *shape_meta
+  dataset_path: *dataset_path
+  horizon: ${horizon}
+  pad_before: ${eval:'${n_obs_steps}-1+${n_latency_steps}'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  n_obs_steps: ${dataset_obs_steps}
+  abs_action: *abs_action
+  rotation_rep: 'rotation_6d'  # ignored when abs_action=False
+  use_legacy_normalizer: False
+  use_cache: True
+  seed: 42
+  val_ratio: 0.05

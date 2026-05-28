@@ -1,0 +1,35 @@
+# g1_dp_jetson 컨테이너 Python deps.
+# Base image (dustynv/l4t-pytorch:r35.3.1) 이 이미 포함: torch, torchvision, numpy,
+# opencv-python, tensorrt. 여기엔 그 외 deploy 에 필요한 패키지만.
+
+# === DP 추론 핵심 ===
+scipy>=1.10,<1.16            # upsample_actions 의 make_interp_spline
+dill>=0.3.7                  # torch.load(ckpt, pickle_module=dill)
+hydra-core>=1.2,<1.4         # workspace cfg target resolve
+omegaconf>=2.2,<2.4
+diffusers>=0.20,<0.27        # DDIMScheduler
+einops>=0.6
+huggingface-hub>=0.16,<0.26
+filelock>=3.10
+threadpoolctl>=3.0
+tqdm>=4.65
+robomimic==0.2.0             # DP 학습 cfg target 의 일부가 의존
+numba>=0.57,<0.62            # robomimic 일부 경로 + 학습 측 코드와 호환
+zarr>=2.16,<3.0              # DP dataset (선택 — 추론만이면 미사용일 수 있음)
+numcodecs
+
+# wandb: diffusion_policy.workspace.*_workspace 가 모듈 레벨에서 import. 학습/로깅
+# 용이지만 추론 측 import 필수. WANDB_MODE=offline 환경변수로 네트워크 호출 없음.
+wandb>=0.15,<0.18
+
+# === DDS / DEX3 / G1 통신 ===
+cyclonedds>=0.10,<0.11       # Eclipse Cyclone DDS Python binding (시스템 C lib 필요 — Dockerfile 에서 빌드됨)
+
+# === 카메라 ===
+pyrealsense2>=2.55,<3.0      # aarch64 manylinux2014 wheel 존재 (PyPI 확인)
+
+# === 보조 ===
+dynamixel_sdk>=3.7,<5.0      # worker_g1_ctrl 정적 import (head 비활성이어도 import 필요)
+logging_mp                   # 기존 코드가 사용 — alias shim 은 worker_deploy_dp.py 내부에 이미 포함
+pyyaml
+pandas>=1.5,<2.3      # worker_hand_ctrl 의 replay 경로 + diffusion_policy workspace 모듈 레벨 import

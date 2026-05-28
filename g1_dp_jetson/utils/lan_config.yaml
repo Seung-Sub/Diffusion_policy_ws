@@ -1,0 +1,8 @@
+# Jetson Orin NX (G1 내장) DDS network interface.
+#   eth0 가 G1 controller 와 같은 192.168.123.0/24 서브넷.
+#   확인: `ip -br a` → eth0 192.168.123.164/24
+#
+# 데스크탑 원본 (참고): enp129s0 (192.168.123.162). Jetson 으로 옮기면서 eth0 로 변경.
+# CLI 에서 --network-interface 로 override 가능 (jetson_deploy.py).
+
+network_interface: eth0

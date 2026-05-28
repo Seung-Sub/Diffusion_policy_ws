@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.so
+*.swp
+.env
+.venv/
+.idea/
+.vscode/
+.claude/
+
+# Local data / checkpoints — Jetson 에선 별도 scp 로 가져옴
+checkpoints/
+ckpts/
+record/
+
+# Docker build outputs
+docker/build/
+
+# Generated TRT artifacts
+*.engine
+*.onnx

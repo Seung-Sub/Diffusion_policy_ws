@@ -1,0 +1,34 @@
+# Phase K7-A (P0-3): Camera role ↔ serial 매핑.
+#
+# 단일/멀티 카메라 모두 동일 schema. 단일 운용 시 ego 1개만 두면 됨.
+#
+# role: ego / wrist_l / wrist_r — modality.json 의 video 키 이름과 일치.
+#       (utils/parquet/modality_{inspire,dex3}.json 의 video.{ego,wrist_l,wrist_r})
+# type: realsense | zed
+# serial: 비워두거나 "auto" 면 type 의 첫 device 자동선택.
+#
+# 본 파일이 비어 있고 main.py --cameras-config 가 지정되지 않으면 main.py 는
+# `--camera <serial|auto|none>` 단일 카메라 모드로 동작 (ego 슬롯 1개).
+#
+# -----------------------------------------------------------------------------
+# 2026-05-22 D405 교체 후 현재 검출 RealSense:
+#   D455 serial=046322250265  fw=5.17.0.10  → ego (정면, 변경 없음)
+#   D405 serial=128422272260  fw=5.15.1     → wrist_l (새 device, 사용자 left/right 임의 매핑)
+#   (D405 두 번째 — 아직 USB 미연결 / wrist_r 두 번째 D405 연결되면 아래 wrist_r 블록 주석 해제 + serial 갱신)
+#
+# 이전 (구) serial 기록 (재연결 시 참고):
+#   D405 335122272533 (구 wrist_l, fw 5.15.0.2)
+#   D405 409122272167 (구 wrist_r, fw 5.15.1.55)
+# -----------------------------------------------------------------------------
+
+cameras:
+  - role: ego
+    type: realsense
+    serial: "046322250265"   # D455 — 작업공간 정면 시점 (정책 주 시점)
+  - role: wrist_l
+    type: realsense
+    serial: "128422272260"   # D405 — 새 device (2026-05-22 교체). 
+  - role: wrist_r
+    type: realsense
+    serial: "409122271579"   # D405 — 새 device (2026-05-22 교체). 
+

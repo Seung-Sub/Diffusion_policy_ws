@@ -1,0 +1,55 @@
+name: g1_dex3_image
+
+# G1 + DEX3 (28D joint angle) Diffusion Policy task config.
+# 근거: real_pusht_image.yaml 구조를 따르되, 28D joint + 3카메라로 확장.
+#   - obs.state: 28D joint angle (left_arm7 + right_arm7 + left_hand7 + right_hand7)
+#   - obs.camera_0/1/2: ego / wrist_l / wrist_r (640x360 → DP 입력 해상도로 리사이즈)
+#   - action: 28D joint angle (절대값; delta 원하면 dataset.delta_action=True)
+# zarr 키(state/camera_0/camera_1/camera_2/action)는 convert_to_dp.py 출력과 일치해야 함.
+
+# DP 입력 이미지 해상도 [C,H,W]. *zarr 실제 해상도와 일치해야 함* (convert_to_dp.py 출력 = 360x640).
+#   shape_meta 의 image_shape 는 dataset 이 읽는 원본 해상도이며, 학습 시 다운스케일은
+#   train workspace 의 obs_encoder.resize_shape / crop_shape 로 처리(multi_image_obs_encoder).
+#   즉 여기서 줄이는 게 아니라, zarr 와 같은 360x640 을 명시하고 resize 는 train config 에서.
+image_shape: [3, 180, 320]
+dataset_path: data/g1_dex3/multitask_test_dp.zarr
+
+shape_meta: &shape_meta
+  # acceptable types: rgb, low_dim
+  obs:
+    camera_0:          # ego
+      shape: ${task.image_shape}
+      type: rgb
+    camera_1:          # wrist_l
+      shape: ${task.image_shape}
+      type: rgb
+    camera_2:          # wrist_r
+      shape: ${task.image_shape}
+      type: rgb
+    state:             # 28D joint angle proprioception
+      shape: [28]
+      type: low_dim
+  action:
+    shape: [28]        # 28D joint angle
+
+# env_runner: 실로봇은 학습 루프 내 시뮬레이션 rollout 이 불가능하므로 no-op runner 사용.
+#   DummyRealRunner.run(policy) → {} (빈 dict). workspace 의 assert isinstance(BaseImageRunner)
+#   를 통과하면서 rollout 평가는 건너뜀. real_pusht_image_runner 도 사실상 동일한 no-op.
+#   학습된 정책은 별도 deploy 코드로 실로봇(G1)에서 평가.
+env_runner:
+  _target_: diffusion_policy.env_runner.dummy_real_runner.DummyRealRunner
+
+dataset:
+  _target_: diffusion_policy.dataset.g1_dex3_image_dataset.G1Dex3ImageDataset
+  shape_meta: *shape_meta
+  dataset_path: ${task.dataset_path}
+  horizon: ${horizon}
+  pad_before: ${eval:'${n_obs_steps}-1+${n_latency_steps}'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  n_obs_steps: ${dataset_obs_steps}
+  n_latency_steps: ${n_latency_steps}
+  use_cache: True
+  seed: 42
+  val_ratio: 0.02
+  max_train_episodes: null
+  delta_action: False
